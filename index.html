@@ -354,7 +354,7 @@
           <span class="section-eyebrow">Contact &amp; Support</span>
           <h2 class="section-title">We're here to help with PackCheck &amp; Workit+.</h2>
           <p class="section-subtitle">
-            Have a question, feedback, feature request, or need onboarding assistance? Reach out directly via email, LinkedIn, or the quick message form below.
+            Have a question, feedback, feature request, or need onboarding assistance? Send us a quick message using the form below.
           </p>
         </div>
 
@@ -370,10 +370,10 @@
                 </div>
                 <div>
                   <div class="channel-label">Email Support</div>
-                  <a href="mailto:parmaranupsinh93@gmail.com" class="channel-value" id="support-email-link">parmaranupsinh93@gmail.com</a>
+                  <a href="mailto:stack1labs@gmail.com" class="channel-value" id="support-email-link">stack1labs@gmail.com</a>
                 </div>
               </div>
-              <button type="button" class="copy-btn" id="copy-email-btn" data-copy="parmaranupsinh93@gmail.com">Copy</button>
+              <button type="button" class="copy-btn" id="copy-email-btn" data-copy="stack1labs@gmail.com">Copy</button>
             </div>
 
             <div class="channel-card">
@@ -384,11 +384,11 @@
                   </svg>
                 </div>
                 <div>
-                  <div class="channel-label">Connect on LinkedIn</div>
-                  <a href="https://www.linkedin.com/in/anupsinh-parmar-7872aa106/" target="_blank" rel="noopener noreferrer" class="channel-value" id="linkedin-link">Anupsinh Parmar</a>
+                  <div class="channel-label">LinkedIn</div>
+                  <span class="channel-value muted-placeholder" id="linkedin-status">Coming soon</span>
                 </div>
               </div>
-              <a href="https://www.linkedin.com/in/anupsinh-parmar-7872aa106/" target="_blank" rel="noopener noreferrer" class="copy-btn">Open</a>
+              <span class="channel-status">N/A</span>
             </div>
 
             <div class="support-note">
@@ -398,8 +398,10 @@
 
           <div class="contact-form-card reveal">
             <h3>Send a quick message</h3>
-            <p>Select your app below and we'll prepare an email ready to send directly to StackOne Labs support.</p>
+            <p>Select your app below and send us a note directly to StackOne Labs support.</p>
             <form id="contact-form" novalidate>
+              <input type="checkbox" name="botcheck" id="botcheck" class="sr-only" tabindex="-1" autocomplete="off" />
+
               <div class="form-row">
                 <div class="form-group">
                   <label for="sender-name">Your Name</label>
@@ -425,8 +427,9 @@
                 <textarea id="sender-message" name="message" class="form-control" placeholder="Tell us about your team, question, or issue..." required></textarea>
               </div>
 
-              <button type="submit" class="btn btn-primary" style="width: 100%;" id="form-submit-btn">Open Email Draft</button>
-              <p class="form-hint">Opens your default mail app pre-filled with your message to <strong>parmaranupsinh93@gmail.com</strong>.</p>
+              <button type="submit" class="btn btn-primary" style="width: 100%;" id="form-submit-btn">Send Message</button>
+              <div class="form-status" id="form-status" role="status" aria-live="polite"></div>
+              <p class="form-hint">Messages go to <strong>stack1labs@gmail.com</strong>.</p>
             </form>
           </div>
         </div>
@@ -469,8 +472,9 @@
         <div class="footer-col">
           <h4>Connect</h4>
           <ul>
-            <li><a href="mailto:parmaranupsinh93@gmail.com">Email Support</a></li>
-            <li><a href="https://www.linkedin.com/in/anupsinh-parmar-7872aa106/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+            <li><a href="#support">Send a Message</a></li>
+            <li><a href="mailto:stack1labs@gmail.com">stack1labs@gmail.com</a></li>
+            <li><span class="footer-muted">LinkedIn: N/A</span></li>
           </ul>
         </div>
       </div>

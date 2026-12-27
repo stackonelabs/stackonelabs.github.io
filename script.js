@@ -288,3 +288,4 @@ document.addEventListener('DOMContentLoaded', () => {
     reveals.forEach((el) => el.classList.add('visible'));
   }
 });
+

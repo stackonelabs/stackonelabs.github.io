@@ -1,12 +1,14 @@
 /* StackOne Labs — Lightweight Interactive Behaviors */
 
-// Official support email (used as immediate fallback if no backend key is configured)
+// Official support email (receives form submissions silently — mail app NEVER opens)
 const SUPPORT_EMAIL = 'stack1labs@gmail.com';
 
-// Optional 100% Free Silent Backend Delivery (no mail app popup):
-// Option A (Web3Forms — 250 free/mo): get key at https://web3forms.com using stack1labs@gmail.com
+// 100% Free Silent AJAX Form Delivery (no signup, no API key required):
+// First submission sends 1 activation link to stack1labs@gmail.com — click Activate once!
+const FORMSUBMIT_AJAX_URL = `https://formsubmit.co/ajax/${SUPPORT_EMAIL}`;
+
+// Optional alternative keys (leave empty to use FormSubmit above):
 const WEB3FORMS_ACCESS_KEY = '';
-// Option B (Formspree — 50 free/mo): paste https://formspree.io/f/YOUR_ID below
 const FORMSPREE_ENDPOINT = '';
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -27,7 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     clearTimeout(window.__stackoneToastTimer);
     window.__stackoneToastTimer = setTimeout(() => {
       toast.classList.remove('show');
-    }, 3000);
+    }, 3200);
   };
 
   const setFormStatus = (message, type) => {
@@ -99,7 +101,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Contact form: silent backend delivery (Web3Forms / Formspree) or instant mailto fallback
+  // Contact form: ALWAYS sends silently via AJAX (never opens Gmail / mailto app)
   if (contactForm) {
     contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -121,23 +123,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      if (!WEB3FORMS_ACCESS_KEY && !FORMSPREE_ENDPOINT) {
-        const subject = encodeURIComponent(`[StackOne Labs] ${app} Inquiry from ${name}`);
-        const body = encodeURIComponent(
-          `Name: ${name}\nEmail: ${email}\nRegarding: ${app}\n\nMessage:\n${message}`
-        );
-        window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
-        setFormStatus(`Opening your email app with a ready draft to ${SUPPORT_EMAIL}.`, 'success');
-        showToast('Opening email draft…');
-        return;
-      }
-
       const originalText = submitBtn ? submitBtn.textContent : 'Send Message';
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Sending…';
       }
-      setFormStatus('Sending your message securely…', 'info');
+      setFormStatus('Sending your message…', 'info');
 
       try {
         let response;
@@ -151,11 +142,11 @@ document.addEventListener('DOMContentLoaded', () => {
               from_name: 'StackOne Labs Website',
               name,
               email,
-              app,
+              regarding: app,
               message,
             }),
           });
-        } else {
+        } else if (FORMSPREE_ENDPOINT) {
           response = await fetch(FORMSPREE_ENDPOINT, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -163,22 +154,44 @@ document.addEventListener('DOMContentLoaded', () => {
               _subject: `[StackOne Labs] ${app} Inquiry from ${name}`,
               name,
               email,
-              app,
+              regarding: app,
               message,
+            }),
+          });
+        } else {
+          response = await fetch(FORMSUBMIT_AJAX_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              name,
+              email,
+              regarding: app,
+              message,
+              _subject: `[StackOne Labs] ${app} Inquiry from ${name}`,
+              _template: 'table',
+              _captcha: 'false',
+              _honey: '',
             }),
           });
         }
 
         const data = await response.json().catch(() => ({}));
-        if (response.ok && data.success !== false) {
-          setFormStatus('Thank you! Your message has been sent to StackOne Labs support.', 'success');
+        const isOk = response.ok && (data.success === true || data.success === 'true' || (!('success' in data) && !data.error));
+
+        if (isOk) {
+          setFormStatus('Message sent! Thank you for contacting StackOne Labs.', 'success');
           showToast('Message sent successfully');
           contactForm.reset();
         } else {
-          setFormStatus(data.message || 'Could not send message right now. Please try again later.', 'error');
+          const msg = data.message || 'Could not send message right now. Please try again shortly.';
+          if (/activat/i.test(msg)) {
+            setFormStatus(`One-time setup pending: check ${SUPPORT_EMAIL} inbox and click "Activate Form" from FormSubmit, then resend.`, 'info');
+          } else {
+            setFormStatus(msg, 'error');
+          }
         }
       } catch {
-        setFormStatus('Network error while sending. Please check your connection and try again.', 'error');
+        setFormStatus('Network error while sending. Please check your internet connection and try again.', 'error');
       } finally {
         if (submitBtn) {
           submitBtn.disabled = false;

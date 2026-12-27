@@ -1,5 +1,14 @@
 /* StackOne Labs — Lightweight Interactive Behaviors */
 
+// Official support email (used as immediate fallback if no backend key is configured)
+const SUPPORT_EMAIL = 'stack1labs@gmail.com';
+
+// Optional 100% Free Silent Backend Delivery (no mail app popup):
+// Option A (Web3Forms — 250 free/mo): get key at https://web3forms.com using stack1labs@gmail.com
+const WEB3FORMS_ACCESS_KEY = '';
+// Option B (Formspree — 50 free/mo): paste https://formspree.io/f/YOUR_ID below
+const FORMSPREE_ENDPOINT = '';
+
 document.addEventListener('DOMContentLoaded', () => {
   const header = document.getElementById('site-header');
   const menuBtn = document.getElementById('mobile-menu-btn');
@@ -7,6 +16,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const toast = document.getElementById('toast');
   const copyBtn = document.getElementById('copy-email-btn');
   const contactForm = document.getElementById('contact-form');
+  const formStatus = document.getElementById('form-status');
+  const submitBtn = document.getElementById('form-submit-btn');
   const appTopicSelect = document.getElementById('app-topic');
 
   const showToast = (message) => {
@@ -16,7 +27,13 @@ document.addEventListener('DOMContentLoaded', () => {
     clearTimeout(window.__stackoneToastTimer);
     window.__stackoneToastTimer = setTimeout(() => {
       toast.classList.remove('show');
-    }, 2800);
+    }, 3000);
+  };
+
+  const setFormStatus = (message, type) => {
+    if (!formStatus) return;
+    formStatus.textContent = message;
+    formStatus.className = `form-status show ${type || 'info'}`;
   };
 
   // Sticky header shadow on scroll
@@ -48,10 +65,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Copy support email button
+  // Copy official support email button
   if (copyBtn) {
     copyBtn.addEventListener('click', async () => {
-      const value = copyBtn.getAttribute('data-copy');
+      const value = copyBtn.getAttribute('data-copy') || SUPPORT_EMAIL;
       try {
         await navigator.clipboard.writeText(value);
         copyBtn.textContent = 'Copied';
@@ -82,26 +99,92 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Contact form builds a clean mailto draft (no backend required)
+  // Contact form: silent backend delivery (Web3Forms / Formspree) or instant mailto fallback
   if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
+    contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const botcheck = document.getElementById('botcheck');
+      if (botcheck && botcheck.checked) return;
+
       const name = document.getElementById('sender-name').value.trim();
       const email = document.getElementById('sender-email').value.trim();
       const app = document.getElementById('app-topic').value;
       const message = document.getElementById('sender-message').value.trim();
 
       if (!name || !email || !message) {
-        showToast('Please fill in your name, email, and message.');
+        setFormStatus('Please fill in your name, email address, and message.', 'error');
         return;
       }
 
-      const subject = encodeURIComponent(`[StackOne Labs] ${app} Inquiry from ${name}`);
-      const body = encodeURIComponent(
-        `Name: ${name}\nEmail: ${email}\nRegarding: ${app}\n\nMessage:\n${message}`
-      );
-      window.location.href = `mailto:parmaranupsinh93@gmail.com?subject=${subject}&body=${body}`;
-      showToast('Opening your email app with a ready draft…');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setFormStatus('Please enter a valid email address.', 'error');
+        return;
+      }
+
+      if (!WEB3FORMS_ACCESS_KEY && !FORMSPREE_ENDPOINT) {
+        const subject = encodeURIComponent(`[StackOne Labs] ${app} Inquiry from ${name}`);
+        const body = encodeURIComponent(
+          `Name: ${name}\nEmail: ${email}\nRegarding: ${app}\n\nMessage:\n${message}`
+        );
+        window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`;
+        setFormStatus(`Opening your email app with a ready draft to ${SUPPORT_EMAIL}.`, 'success');
+        showToast('Opening email draft…');
+        return;
+      }
+
+      const originalText = submitBtn ? submitBtn.textContent : 'Send Message';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Sending…';
+      }
+      setFormStatus('Sending your message securely…', 'info');
+
+      try {
+        let response;
+        if (WEB3FORMS_ACCESS_KEY) {
+          response = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              access_key: WEB3FORMS_ACCESS_KEY,
+              subject: `[StackOne Labs] ${app} Inquiry from ${name}`,
+              from_name: 'StackOne Labs Website',
+              name,
+              email,
+              app,
+              message,
+            }),
+          });
+        } else {
+          response = await fetch(FORMSPREE_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              _subject: `[StackOne Labs] ${app} Inquiry from ${name}`,
+              name,
+              email,
+              app,
+              message,
+            }),
+          });
+        }
+
+        const data = await response.json().catch(() => ({}));
+        if (response.ok && data.success !== false) {
+          setFormStatus('Thank you! Your message has been sent to StackOne Labs support.', 'success');
+          showToast('Message sent successfully');
+          contactForm.reset();
+        } else {
+          setFormStatus(data.message || 'Could not send message right now. Please try again later.', 'error');
+        }
+      } catch {
+        setFormStatus('Network error while sending. Please check your connection and try again.', 'error');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = originalText;
+        }
+      }
     });
   }
 

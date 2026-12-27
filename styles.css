@@ -1607,3 +1607,66 @@ textarea.form-control {
     align-items: flex-start;
   }
 }
+
+/* Private Contact Placeholders & Backend Form Status */
+.channel-value.muted-placeholder {
+  color: var(--ink-500);
+  font-weight: 500;
+  font-style: normal;
+}
+
+.channel-status {
+  padding: 6px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--font-display);
+  color: var(--ink-500);
+  background-color: var(--surface-white);
+  border: 1px dashed var(--border-strong);
+  border-radius: 6px;
+  flex-shrink: 0;
+  letter-spacing: 0.03em;
+}
+
+.form-status {
+  display: none;
+  margin-top: 14px;
+  padding: 12px 15px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.form-status.show {
+  display: block;
+}
+
+.form-status.success {
+  background-color: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.form-status.error {
+  background-color: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.form-status.info {
+  background-color: var(--cyan-50);
+  color: var(--navy-900);
+  border: 1px solid #bae6f2;
+}
+
+.btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.footer-muted {
+  font-size: 14.5px;
+  color: #6b81a3;
+}
